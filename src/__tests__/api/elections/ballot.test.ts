@@ -109,7 +109,7 @@ describe('POST /api/elections/[id]/ballot', () => {
   it('returns 400 when token belongs to a different election', async () => {
     const election = makeElection();
     const { token: wrongToken } = generateVoteToken(MOCK_ELECTION_ID_NOT_EXISTING);
-    const signature = signVoteToken(election.private_key, wrongToken);
+    const signature = signVoteToken(election.vote_token_key, wrongToken);
     const nullifier = computeNullifier(wrongToken);
     const encryptedBallot = encryptBallot(
       election.public_key,
@@ -144,7 +144,7 @@ describe('POST /api/elections/[id]/ballot', () => {
   it('returns 400 when encrypted ballot decrypts to invalid choice id', async () => {
     const election = makeElection();
     const { token } = generateVoteToken(election.id);
-    const signature = signVoteToken(election.private_key, token);
+    const signature = signVoteToken(election.vote_token_key, token);
     const nullifier = computeNullifier(token);
     const encryptedBallot = encryptBallot(
       election.public_key,
@@ -171,7 +171,7 @@ describe('POST /api/elections/[id]/ballot', () => {
   it('returns 400 when number of choices exceeds max_choices', async () => {
     const election = makeElection({ min_choices: 1, max_choices: 1 });
     const { token } = generateVoteToken(election.id);
-    const signature = signVoteToken(election.private_key, token);
+    const signature = signVoteToken(election.vote_token_key, token);
     const nullifier = computeNullifier(token);
     const encryptedBallot = encryptBallot(
       election.public_key,
@@ -224,7 +224,7 @@ describe('POST /api/elections/[id]/ballot', () => {
   it('returns 201 for valid multi-choice submission when max_choices=2', async () => {
     const election = makeElection({ min_choices: 1, max_choices: 2 });
     const { token } = generateVoteToken(election.id);
-    const signature = signVoteToken(election.private_key, token);
+    const signature = signVoteToken(election.vote_token_key, token);
     const nullifier = computeNullifier(token);
     const encryptedBallot = encryptBallot(
       election.public_key,

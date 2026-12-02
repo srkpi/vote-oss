@@ -3,7 +3,7 @@ import type { NextResponse } from 'next/server';
 import { getUserBypassInfo } from '@/lib/bypass';
 import { fetchFacultyGroups } from '@/lib/campus-api';
 import { KPI_APP_ID, KPI_AUTH_URL } from '@/lib/config/client';
-import { CAMPUS_API_URL, CAMPUS_INTEGRATION_API_KEY, KPI_APP_SECRET } from '@/lib/config/server';
+import { CAMPUS_INTEGRATION_API_KEY, KPI_API_URL, KPI_APP_SECRET } from '@/lib/config/server';
 import { ALLOWED_AUTH_METHODS } from '@/lib/constants';
 import { Errors } from '@/lib/errors';
 import { parseGroupLevel } from '@/lib/utils/group-utils';
@@ -256,7 +256,7 @@ export async function resolveTicket(ticketId: string): Promise<KpiIdUserInfo> {
 export async function resolveUserData(
   data: KpiIdUserInfo,
 ): Promise<{ data?: UserInfo; errors: ResolveUserDataError[] }> {
-  const res = await fetch(`${CAMPUS_API_URL}/api/integration/voteoss/students/${data.STUDENT_ID}`, {
+  const res = await fetch(`${KPI_API_URL}/api/integration/voteoss/students/${data.STUDENT_ID}`, {
     headers: {
       Accept: 'application/json',
       'X-Api-Key': CAMPUS_INTEGRATION_API_KEY,

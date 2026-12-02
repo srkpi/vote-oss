@@ -3,6 +3,7 @@ import {
   encryptBallot,
   generateElectionKeyPair,
   generateVoteToken,
+  generateVoteTokenKey,
   signVoteToken,
 } from '@/lib/crypto';
 import { signAccessToken, signRefreshToken } from '@/lib/jwt';
@@ -185,7 +186,7 @@ export const MOCK_ELECTION_CHOICES = [
 ];
 export const MOCK_ELECTION_INVALID_CHOICE_ID = '550e8400-e29b-41d4-a716-446655441999';
 
-function makeElectionBase(keys: { publicKey: string; privateKey: string }) {
+function makeElectionBase(keys: { publicKey: string; privateKey: string; voteTokenKey: string }) {
   const now = new Date();
   return {
     id: MOCK_ELECTION_ID,
@@ -210,6 +211,7 @@ function makeElectionBase(keys: { publicKey: string; privateKey: string }) {
     winning_conditions: DEFAULT_WINNING_CONDITIONS as unknown,
     public_key: keys.publicKey,
     private_key: keys.privateKey,
+    vote_token_key: keys.voteTokenKey,
     deleter: null as { full_name: string } | null,
     choices: MOCK_ELECTION_CHOICES,
     _count: { ballots: 0 },
@@ -223,7 +225,7 @@ export function makeElection(
     winningConditions?: WinningConditions;
   } = {},
 ) {
-  const keys = generateElectionKeyPair();
+  const keys = { ...generateElectionKeyPair(), voteTokenKey: generateVoteTokenKey() };
   const { winningConditions, ...rest } = overrides;
   const base = makeElectionBase(keys);
   return {
@@ -255,7 +257,7 @@ export function makeVoteBallot(
 ) {
   const ids = Array.isArray(choiceIds) ? choiceIds : [choiceIds];
   const { token } = generateVoteToken(election.id);
-  const signature = signVoteToken(election.private_key, token);
+  const signature = signVoteToken(election.vote_token_key, token);
   const nullifier = computeNullifier(token);
   const encryptedBallot = encryptBallot(election.public_key, ids, election.max_choices);
   return { token, signature, nullifier, encryptedBallot };

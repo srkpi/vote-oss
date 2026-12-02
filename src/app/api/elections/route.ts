@@ -30,7 +30,7 @@ import {
   STUDY_YEARS,
   VALID_LEVEL_COURSES,
 } from '@/lib/constants';
-import { generateElectionKeyPair } from '@/lib/crypto';
+import { generateElectionKeyPair, generateVoteTokenKey } from '@/lib/crypto';
 import {
   type AdminContext,
   computeStatus,
@@ -764,6 +764,7 @@ export async function POST(req: NextRequest) {
   // ── Create election ────────────────────────────────────────────────────────
   const { publicKey, privateKey } = generateElectionKeyPair();
   const encryptedPrivateKey = encryptField(privateKey);
+  const encryptedVoteTokenKey = encryptField(generateVoteTokenKey());
   const encryptedCreatedByName = encryptField(admin.full_name);
 
   const election = await prisma.election.create({
@@ -784,6 +785,7 @@ export async function POST(req: NextRequest) {
       max_choices: maxChoices,
       public_key: publicKey,
       private_key: encryptedPrivateKey,
+      vote_token_key: encryptedVoteTokenKey,
       winning_conditions: winningConditions,
       shuffle_choices: shuffleChoices,
       public_viewing: publicViewing,
@@ -882,6 +884,7 @@ async function handlePetitionCreate(
 
   const { publicKey, privateKey } = generateElectionKeyPair();
   const encryptedPrivateKey = encryptField(privateKey);
+  const encryptedVoteTokenKey = encryptField(generateVoteTokenKey());
   const encryptedCreatedByName = encryptField(user.fullName);
 
   // Winning conditions: single choice, quorum 250, no hasMostVotes.
@@ -913,6 +916,7 @@ async function handlePetitionCreate(
       max_choices: 1,
       public_key: publicKey,
       private_key: encryptedPrivateKey,
+      vote_token_key: encryptedVoteTokenKey,
       winning_conditions: winningConditions,
       shuffle_choices: false,
       public_viewing: true,

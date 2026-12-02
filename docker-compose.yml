@@ -60,6 +60,7 @@ services:
       - NEXT_PUBLIC_KPI_AUTH_URL=http://mock-integrations:3001
       - CAMPUS_API_URL=http://mock-integrations:3001
       - CAMPUS_INTEGRATION_API_KEY=any-random-integration-secret-api-here
+      - KPI_API_URL=http://mock-integrations:3001
       - KPI_APP_SECRET=any-random-kpi-app-secret-api-here
     ports:
       - '3000:3000'

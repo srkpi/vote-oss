@@ -162,7 +162,8 @@ The `docker-compose.yml` in this repository provides sensible defaults for local
 | `JWT_REFRESH_SECRET`              | **Yes**  | Random secret for signing refresh tokens — **minimum 32 characters**                                                         |
 | `DATABASE_ENCRYPTION_KEY`         | **Yes**  | Random secret for encrypting sensitive fields — **64 hex characters** (`openssl rand -hex 32`)                               |
 | `CAMPUS_API_URL`                  | **Yes**  | Base URL of the KPI Campus API. Use `http://localhost:3001` locally with the mock                                            |
-| `CAMPUS_INTEGRATION_API_KEY`      | **Yes**  | KPI Campus API key (any value works with the mock)                                                                           |
+| `CAMPUS_INTEGRATION_API_KEY`      | **Yes**  | Key for KPI Campus API and KPI API integration endpoint (any value works with the mock)                                      |
+| `KPI_API_URL`                     | **Yes**  | Base URL of the KPI. Use `http://localhost:3001` locally with the mock                                                       |
 | `NEXT_PUBLIC_KPI_AUTH_URL`        | No       | KPI ID auth base URL (default: `https://auth.kpi.ua`). Use `http://localhost:3001` locally                                   |
 | `NEXT_PUBLIC_KPI_APP_ID`          | **Yes**  | Your registered KPI ID application ID (any value works with the mock)                                                        |
 | `KPI_APP_SECRET`                  | **Yes**  | Your KPI ID application secret (any value works with the mock)                                                               |

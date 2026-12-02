@@ -11,6 +11,7 @@ import {
   generateBase64Token,
   generateElectionKeyPair,
   generateVoteToken,
+  generateVoteTokenKey,
   hashToken,
   signBallotEntry,
   signVoteToken,
@@ -70,45 +71,52 @@ describe('crypto', () => {
       allure.story('Vote Token Signature');
     });
 
-    let publicKey: string;
-    let privateKey: string;
+    let voteTokenKey: string;
 
     beforeAll(() => {
-      ({ publicKey, privateKey } = generateElectionKeyPair());
+      voteTokenKey = generateVoteTokenKey();
     });
 
-    it('signature created with private key is verified with public key', () => {
+    it('signature created with the vote token key is verified with the same key', () => {
       const { token } = generateVoteToken(MOCK_ELECTION_ID);
-      const sig = signVoteToken(privateKey, token);
-      expect(verifyVoteTokenSignature(publicKey, token, sig)).toBe(true);
+      const sig = signVoteToken(voteTokenKey, token);
+      expect(verifyVoteTokenSignature(voteTokenKey, token, sig)).toBe(true);
     });
 
     it('returns false for a tampered token', () => {
       const { token } = generateVoteToken(MOCK_ELECTION_ID);
-      const sig = signVoteToken(privateKey, token);
-      expect(verifyVoteTokenSignature(publicKey, token + 'X', sig)).toBe(false);
+      const sig = signVoteToken(voteTokenKey, token);
+      expect(verifyVoteTokenSignature(voteTokenKey, token + 'X', sig)).toBe(false);
     });
 
     it('returns false for a tampered signature', () => {
       const { token } = generateVoteToken(MOCK_ELECTION_ID);
-      const sig = signVoteToken(privateKey, token);
+      const sig = signVoteToken(voteTokenKey, token);
       const tampered = sig.slice(0, -4) + 'AAAA';
-      expect(verifyVoteTokenSignature(publicKey, token, tampered)).toBe(false);
+      expect(verifyVoteTokenSignature(voteTokenKey, token, tampered)).toBe(false);
     });
 
-    it('returns false for a wrong key pair', () => {
-      const { privateKey: otherPriv, publicKey: otherPub } = generateElectionKeyPair();
+    it('returns false for a wrong vote token key', () => {
+      const otherKey = generateVoteTokenKey();
       const { token } = generateVoteToken(MOCK_ELECTION_ID);
-      const sig = signVoteToken(otherPriv, token);
-      expect(verifyVoteTokenSignature(publicKey, token, sig)).toBe(false);
-      expect(verifyVoteTokenSignature(otherPub, token, signVoteToken(privateKey, token))).toBe(
+      const sig = signVoteToken(otherKey, token);
+      expect(verifyVoteTokenSignature(voteTokenKey, token, sig)).toBe(false);
+      expect(verifyVoteTokenSignature(otherKey, token, signVoteToken(voteTokenKey, token))).toBe(
         false,
       );
     });
 
     it('returns false for garbage base64 signature', () => {
       const { token } = generateVoteToken(MOCK_ELECTION_ID);
-      expect(verifyVoteTokenSignature(publicKey, token, 'notAValidSig====')).toBe(false);
+      expect(verifyVoteTokenSignature(voteTokenKey, token, 'notAValidSig====')).toBe(false);
+    });
+
+    it('is not verifiable with the election RSA key pair', () => {
+      const { publicKey, privateKey } = generateElectionKeyPair();
+      const { token } = generateVoteToken(MOCK_ELECTION_ID);
+      const sig = signVoteToken(voteTokenKey, token);
+      expect(verifyVoteTokenSignature(publicKey, token, sig)).toBe(false);
+      expect(signVoteToken(privateKey, token)).not.toBe(sig);
     });
   });
 

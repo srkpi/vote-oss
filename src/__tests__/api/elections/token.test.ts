@@ -133,7 +133,7 @@ describe('POST /api/elections/[id]/token', () => {
     expect(body.token.startsWith(`${MOCK_ELECTION_ID}:`)).toBe(true);
   });
 
-  it('issued token signature is verifiable with election public key', async () => {
+  it('issued token signature is verifiable with the election vote token key', async () => {
     const req = await authReq();
     const election = makeElection();
     prismaMock.election.findUnique.mockResolvedValueOnce(election);
@@ -144,7 +144,23 @@ describe('POST /api/elections/[id]/token', () => {
     const { body } = await parseJson<any>(res);
 
     const { verifyVoteTokenSignature } = await import('@/lib/crypto');
-    expect(verifyVoteTokenSignature(election.public_key, body.token, body.signature)).toBe(true);
+    expect(verifyVoteTokenSignature(election.vote_token_key, body.token, body.signature)).toBe(
+      true,
+    );
+  });
+
+  it('issued token signature is not verifiable with the election private/public key pair', async () => {
+    const req = await authReq();
+    const election = makeElection();
+    prismaMock.election.findUnique.mockResolvedValueOnce(election);
+    prismaMock.issuedToken.findUnique.mockResolvedValueOnce(null);
+    prismaMock.issuedToken.create.mockResolvedValueOnce({});
+
+    const res = await POST(req, PARAMS);
+    const { body } = await parseJson<any>(res);
+
+    const { signVoteToken } = await import('@/lib/crypto');
+    expect(signVoteToken(election.private_key, body.token)).not.toBe(body.signature);
   });
 
   it('records token issuance in the database', async () => {

@@ -27,7 +27,7 @@ import {
   CAMPAIGN_TOTAL_MAX_DURATION_DAYS,
   CAMPAIGN_VOTING_MAX_DURATION_DAYS,
 } from '@/lib/constants';
-import { generateElectionKeyPair } from '@/lib/crypto';
+import { generateElectionKeyPair, generateVoteTokenKey } from '@/lib/crypto';
 import { safeDecrypt } from '@/lib/elections-view';
 import { encryptField } from '@/lib/encryption';
 import { prisma } from '@/lib/prisma';
@@ -892,6 +892,7 @@ export async function ensureCampaignSignatureElections(campaignId: string): Prom
             max_choices: 1,
             public_key: publicKey,
             private_key: encryptField(privateKey),
+            vote_token_key: encryptField(generateVoteTokenKey()),
             winning_conditions: winningConditions,
             shuffle_choices: false,
             public_viewing: publicViewing,
@@ -1031,6 +1032,7 @@ export async function ensureCampaignFinalElection(campaignId: string): Promise<v
         max_choices: 1,
         public_key: publicKey,
         private_key: encryptField(privateKey),
+        vote_token_key: encryptField(generateVoteTokenKey()),
         winning_conditions: winningConditions,
         shuffle_choices: true,
         public_viewing: publicViewing,

@@ -3,12 +3,13 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
+  createHmac,
   createSign,
-  createVerify,
   generateKeyPairSync,
   privateDecrypt,
   publicEncrypt,
   randomBytes,
+  timingSafeEqual,
 } from 'crypto';
 
 import {
@@ -31,6 +32,10 @@ export function generateElectionKeyPair(): { publicKey: string; privateKey: stri
   return { publicKey, privateKey };
 }
 
+export function generateVoteTokenKey(): string {
+  return randomBytes(32).toString('hex');
+}
+
 // ---------------------------------------------------------------------------
 // Vote token
 // ---------------------------------------------------------------------------
@@ -41,23 +46,19 @@ export function generateVoteToken(electionId: string): { token: string; randomSe
   return { token, randomSecret };
 }
 
-export function signVoteToken(privateKeyPem: string, token: string): string {
-  const signer = createSign('SHA256');
-  signer.update(token);
-  signer.end();
-  return signer.sign(privateKeyPem, 'base64');
+export function signVoteToken(voteTokenKey: string, token: string): string {
+  return createHmac('sha256', Buffer.from(voteTokenKey, 'hex')).update(token).digest('base64');
 }
 
 export function verifyVoteTokenSignature(
-  publicKeyPem: string,
+  voteTokenKey: string,
   token: string,
   signature: string,
 ): boolean {
   try {
-    const verifier = createVerify('SHA256');
-    verifier.update(token);
-    verifier.end();
-    return verifier.verify(publicKeyPem, signature, 'base64');
+    const expected = createHmac('sha256', Buffer.from(voteTokenKey, 'hex')).update(token).digest();
+    const provided = Buffer.from(signature, 'base64');
+    return expected.length === provided.length && timingSafeEqual(expected, provided);
   } catch {
     return false;
   }

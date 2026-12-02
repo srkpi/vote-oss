@@ -7,6 +7,7 @@ process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-that-is-long-enough-32char
 process.env.DATABASE_ENCRYPTION_KEY = 'a'.repeat(64);
 process.env.CAMPUS_API_URL = 'https://campus.example.com';
 process.env.CAMPUS_INTEGRATION_API_KEY = 'test-api-key';
+process.env.KPI_API_URL = 'https://kpi.example.com';
 process.env.NEXT_PUBLIC_KPI_AUTH_URL = 'https://fake-auth.test';
 process.env.NEXT_PUBLIC_KPI_APP_ID = 'test-app-id';
 process.env.KPI_APP_SECRET = 'test-secret';

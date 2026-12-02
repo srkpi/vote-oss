@@ -5,12 +5,12 @@ import { requireAuth } from '@/lib/auth';
 import { getElectionBypassForUser } from '@/lib/bypass';
 import { addToUserVotedElections } from '@/lib/cache';
 import { generateVoteToken, signVoteToken } from '@/lib/crypto';
-import { decryptField } from '@/lib/encryption';
 import { Errors } from '@/lib/errors';
 import { getUserGroupMemberships } from '@/lib/groups';
 import { prisma } from '@/lib/prisma';
 import { checkRestrictionsWithBypass } from '@/lib/restrictions';
 import { isValidUuid } from '@/lib/utils/common';
+import { resolveVoteTokenKey } from '@/lib/vote-token-key';
 import type { ElectionRestriction } from '@/types/election';
 
 /**
@@ -54,7 +54,7 @@ import type { ElectionRestriction } from '@/types/election';
  *                   description: Unique vote token to be used when submitting a ballot
  *                 signature:
  *                   type: string
- *                   description: ECDSA signature of the token, verifiable with the election public key
+ *                   description: HMAC signature of the token, verified server-side when the ballot is submitted
  *                 voterIdentity:
  *                   type: object
  *                   nullable: true
@@ -118,8 +118,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const { token } = generateVoteToken(electionId);
 
-  const privateKeyPem = decryptField(election.private_key);
-  const signature = signVoteToken(privateKeyPem, token);
+  const voteTokenKey = await resolveVoteTokenKey(election);
+  const signature = signVoteToken(voteTokenKey, token);
 
   await prisma.issuedToken.create({ data: { election_id: electionId, user_id: user.sub } });
 

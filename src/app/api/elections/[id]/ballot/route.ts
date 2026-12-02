@@ -14,6 +14,7 @@ import { decryptField } from '@/lib/encryption';
 import { Errors } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
 import { isValidUuid } from '@/lib/utils/common';
+import { resolveVoteTokenKey } from '@/lib/vote-token-key';
 
 /**
  * @swagger
@@ -67,7 +68,7 @@ import { isValidUuid } from '@/lib/utils/common';
  *                 description: Vote token issued by POST /api/elections/{id}/token
  *               signature:
  *                 type: string
- *                 description: ECDSA signature of the vote token
+ *                 description: HMAC signature of the vote token
  *               encryptedBallot:
  *                 type: string
  *                 description: RSA-encrypted choice ID
@@ -135,8 +136,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (now > election.closes_at) return Errors.badRequest('Election has already closed');
 
   const privateKeyPem = decryptField(election.private_key);
+  const voteTokenKey = await resolveVoteTokenKey(election);
 
-  if (!verifyVoteTokenSignature(election.public_key, token, signature)) {
+  if (!verifyVoteTokenSignature(voteTokenKey, token, signature)) {
     return Errors.badRequest('Invalid vote token signature');
   }
 
