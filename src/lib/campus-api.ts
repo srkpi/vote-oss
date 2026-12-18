@@ -1,8 +1,8 @@
 /**
  * Campus API integration.
  *
- * Fetches the full list of groups (with their faculties) from the campus API
- * and returns them keyed by faculty.  Results are cached in Redis for
+ * Fetches the full list of groups (with their faculties) from the KPI API
+ * integration endpoint and returns them keyed by faculty.  Results are cached in Redis for
  * CACHE_TTL_CAMPUS_GROUPS_SECS to avoid hammering the upstream API.
  *
  * Faculty name normalisation
@@ -13,7 +13,7 @@
  * app always sees clean names.
  */
 
-import { CAMPUS_API_URL } from '@/lib/config/server';
+import { CAMPUS_INTEGRATION_API_KEY, KPI_API_URL } from '@/lib/config/server';
 import { CACHE_KEY_CAMPUS_GROUPS, CACHE_TTL_CAMPUS_GROUPS_SECS } from '@/lib/constants';
 import { redis, safeRedis } from '@/lib/redis';
 
@@ -40,7 +40,7 @@ export function fixFacultyName(faculty: string): string {
 }
 
 /**
- * Fetch all groups from the campus API and return them grouped by faculty.
+ * Fetch all groups from the KPI API and return them grouped by faculty.
  *
  * Keys   = faculty names (normalised via `fixFacultyName`), sorted
  * Values = group names for that faculty, sorted alphabetically
@@ -48,7 +48,7 @@ export function fixFacultyName(faculty: string): string {
  * Results are cached in Redis; on a cache miss the upstream API is queried
  * and the result is stored for CACHE_TTL_CAMPUS_GROUPS_SECS seconds.
  *
- * @throws if CAMPUS_API_URL is not set or the upstream request fails.
+ * @throws if KPI_API_URL is not set or the upstream request fails.
  */
 export async function fetchFacultyGroups(): Promise<Record<string, string[]>> {
   const cached = await safeRedis(() => redis.get(CACHE_KEY_CAMPUS_GROUPS));
@@ -60,7 +60,12 @@ export async function fetchFacultyGroups(): Promise<Record<string, string[]>> {
     }
   }
 
-  const res = await fetch(`${CAMPUS_API_URL}/group/all`);
+  const res = await fetch(`${KPI_API_URL}/api/integration/voteoss/groups`, {
+    headers: {
+      Accept: 'application/json',
+      'X-Api-Key': CAMPUS_INTEGRATION_API_KEY,
+    },
+  });
   if (!res.ok) {
     throw new Error(`Campus API responded with status ${res.status}`);
   }
