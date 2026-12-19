@@ -102,7 +102,12 @@ describe('fetchFacultyGroups', () => {
 
     const result = await fetchFacultyGroups();
 
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/group/all'));
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://kpi.example.com/api/integration/voteoss/groups',
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'X-Api-Key': 'test-api-key' }),
+      }),
+    );
     expect(result).toHaveProperty('FICE');
     expect(result).toHaveProperty('FEL');
   });

@@ -161,7 +161,6 @@ The `docker-compose.yml` in this repository provides sensible defaults for local
 | `JWT_ACCESS_SECRET`               | **Yes**  | Random secret for signing access tokens — **minimum 32 characters**                                                          |
 | `JWT_REFRESH_SECRET`              | **Yes**  | Random secret for signing refresh tokens — **minimum 32 characters**                                                         |
 | `DATABASE_ENCRYPTION_KEY`         | **Yes**  | Random secret for encrypting sensitive fields — **64 hex characters** (`openssl rand -hex 32`)                               |
-| `CAMPUS_API_URL`                  | **Yes**  | Base URL of the KPI Campus API. Use `http://localhost:3001` locally with the mock                                            |
 | `CAMPUS_INTEGRATION_API_KEY`      | **Yes**  | Key for KPI Campus API and KPI API integration endpoint (any value works with the mock)                                      |
 | `KPI_API_URL`                     | **Yes**  | Base URL of the KPI. Use `http://localhost:3001` locally with the mock                                                       |
 | `NEXT_PUBLIC_KPI_AUTH_URL`        | No       | KPI ID auth base URL (default: `https://auth.kpi.ua`). Use `http://localhost:3001` locally                                   |
@@ -253,7 +252,7 @@ For local development there is a lightweight mock server that replaces the real 
 | --------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | KPI ID ticket   | `GET /api/ticket`                           | Returns synthetic user info for a given ticket ID           |
 | Campus student  | `GET /api/integration/voteoss/students/:id` | Returns synthetic academic data                             |
-| Campus groups   | `GET /group/all`                            | Returns real KPI faculty/group structure from `groups.json` |
+| Campus groups   | `GET /api/integration/voteoss/groups`       | Returns real KPI faculty/group structure from `groups.json` |
 
 ### Dynamic ticket IDs
 
